@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVEXA AI Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d1b;color:white;font-family:Arial,sans-serif}
+header{padding:22px 7%;border-bottom:1px solid #26344e;display:flex;justify-content:space-between}
+.logo{font-size:25px;font-weight:bold;color:#78aaff}
+header a{color:#9dbffb;text-decoration:none}
+main{max-width:900px;margin:65px auto;padding:20px}
+h1{text-align:center;font-size:42px}
+.subtitle{text-align:center;color:#aab9d0;line-height:1.7}
+.panel{margin-top:40px;background:#111b30;border:1px solid #304366;border-radius:16px;padding:25px}
+label{display:block;margin:18px 0 10px;color:#a9c7ff}
+input,textarea,select{width:100%;padding:14px;background:#081225;color:white;border:1px solid #344a70;border-radius:8px;font-size:15px}
+textarea{height:125px;resize:vertical}
+button{margin-top:20px;padding:14px 22px;background:#3978ed;color:white;border:0;border-radius:8px;font-size:15px;font-weight:bold;cursor:pointer}
+button:hover{background:#5590ff}
+#result{display:none;margin-top:30px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#081225;padding:18px;border-radius:8px;color:#c3d8ff;line-height:1.6}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">NOVEXA</div>
+<a href="index.html">← Back to Home</a>
+</header>
+
+<main>
+<h1>NOVEXA AI Studio</h1>
+<p class="subtitle">Describe your digital idea. Start creating your first software prototype.</p>
+
+<div class="panel">
+<label for="appName">Project Name</label>
+<input id="appName" placeholder="My First Application">
+
+<label for="appType">Project Type</label>
+<select id="appType">
+<option value="website">Website</option>
+<option value="tool">Digital Tool</option>
+<option value="app">Web Application</option>
+</select>
+
+<label for="idea">Describe Your Idea</label>
+<textarea id="idea" placeholder="Describe what your application should do..."></textarea>
+
+<button onclick="generate()">Generate Prototype</button>
+
+<div id="result">
+<h2>Generated Project</h2>
+<p id="summary"></p>
+<iframe id="preview" title="Application preview" style="width:100%;height:350px;background:white;border:0;border-radius:8px"></iframe>
+<div class="actions">
+<button onclick="downloadProject()">Download HTML</button>
+</div>
+</div>
+</div>
+</main>
+
+<script>
+let generatedHTML="";
+
+function generate(){
+const name=document.getElementById("appName").value.trim()||"My Application";
+const idea=document.getElementById("idea").value.trim();
+const type=document.getElementById("appType").value;
+
+if(!idea){
+alert("Please describe your application idea first.");
+return;
+}
+
+const safeName=name.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeIdea=idea.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const title=type==="website"?"Website":type==="tool"?"Digital Tool":"Web Application";
+
+generatedHTML=`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${safeName}</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f2f5fb;color:#18243a;margin:0;padding:50px 20px}
+main{max-width:700px;margin:auto;background:white;padding:35px;border-radius:15px;box-shadow:0 5px 25px #0001}
+h1{color:#245dcc}
+p{line-height:1.8;white-space:pre-wrap}
+button{background:#245dcc;color:white;padding:12px 20px;border:0;border-radius:7px}
+</style>
+</head>
+<body>
+<main>
+<h1>${safeName}</h1>
+<p>${safeIdea}</p>
+<p>Project type: ${title}</p>
+<button onclick="alert('Welcome to ${safeName.replace(/['\\]/g,"")}!')">Get Started</button>
+</main>
+</body>
+</html>`;
+
+document.getElementById("summary").textContent="Your "+title+" prototype has been generated.";
+document.getElementById("preview").srcdoc=generatedHTML;
+document.getElementById("result").style.display="block";
+}
+
+function downloadProject(){
+if(!generatedHTML)return;
+const blob=new Blob([generatedHTML],{type:"text/html"});
+const url=URL.createObjectURL(blob);
+const link=document.createElement("a");
+link.href=url;
+link.download="novexa-project.html";
+link.click();
+URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
